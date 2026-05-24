@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0e17">
+<title>Deutsch Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f0e17;--ink2:#1c1b2e;--paper:#faf9f6;--muted:#6b6a7e;--accent:#e8452a;--gold:#f5a623;--sage:#3d8b6e;--lav:#7c6fe0;--border:rgba(15,14,23,0.09);--shadow:0 2px 20px rgba(15,14,23,0.08);--r:16px;--fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--ink);font-family:var(--fb);color:var(--ink);}
+#app{height:100dvh;display:flex;flex-direction:column;background:var(--paper);max-width:430px;margin:0 auto;position:relative;overflow:hidden;}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .32s;}
+.screen.off{transform:translateX(100%);opacity:0;pointer-events:none;}
+.bnav{flex-shrink:0;display:flex;background:var(--ink);border-top:1px solid rgba(255,255,255,.07);padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:10;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;}
+.ni-icon{font-size:20px;line-height:1;}
+.ni-lbl{font-size:10px;font-weight:500;color:rgba(250,249,246,.3);letter-spacing:.04em;}
+.ni.on .ni-lbl{color:var(--accent);}
+/* HOME */
+#home{background:var(--ink);color:var(--paper);}
+.hscroll{flex:1;overflow-y:auto;padding-bottom:16px;}
+.hero{padding:52px 22px 22px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:260px;height:260px;border-radius:50%;background:var(--accent);opacity:.09;pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-40px;left:-40px;width:180px;height:180px;border-radius:50%;background:var(--lav);opacity:.11;pointer-events:none;}
+.flag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:100px;padding:5px 12px;font-size:11px;font-family:var(--fd);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px;}
+.hero-h{font-family:var(--fd);font-size:38px;font-weight:800;line-height:1.05;margin-bottom:8px;}
+.hero-h span{color:var(--accent);}
+.hero-p{color:rgba(250,249,246,.48);font-size:13px;line-height:1.6;}
+.sbar{margin:0 18px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;}
+.sval{font-family:var(--fd);font-size:22px;font-weight:700;color:var(--gold);}
+.slbl{font-size:11px;color:rgba(250,249,246,.38);}
+.xpp{background:rgba(245,166,35,.14);border:1px solid rgba(245,166,35,.22);border-radius:100px;padding:5px 13px;font-size:12px;font-weight:600;color:var(--gold);font-family:var(--fd);}
+.pw{margin:0 18px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:var(--r);padding:15px;}
+.pt{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
+.plbl{font-family:var(--fd);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:rgba(250,249,246,.4);}
+.lvlb{font-family:var(--fd);font-size:12px;font-weight:700;color:#fff;background:var(--lav);padding:3px 10px;border-radius:6px;}
+.track{display:flex;gap:3px;}
+.seg{flex:1;height:5px;border-radius:100px;background:rgba(255,255,255,.08);overflow:hidden;}
+.seg .f{height:100%;border-radius:100px;transition:width .9s cubic-bezier(.4,0,.2,1);}
+.sa1 .f{background:var(--sage);}.sa2 .f{background:var(--gold);}.sb1 .f{background:var(--lav);}.sb2 .f{background:var(--accent);}
+.llrow{display:flex;justify-content:space-between;margin-top:6px;}
+.ll{font-size:10px;color:rgba(250,249,246,.28);font-weight:500;}
+.sgrid{margin:0 18px 12px;display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.stile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:var(--r);padding:13px 15px;}
+.sn{font-family:var(--fd);font-size:24px;font-weight:700;}
+.sl{font-size:11px;color:rgba(250,249,246,.38);margin-top:2px;}
+.gold .sn{color:var(--gold);}.acc .sn{color:var(--accent);}.sage .sn{color:#5cc8a0;}.lav .sn{color:#a89af5;}
+.ctas{padding:0 18px 8px;display:flex;flex-direction:column;gap:9px;}
+.btnm{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:17px;font-family:var(--fd);font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(232,69,42,.3);transition:transform .12s;}
+.btnm:active{transform:scale(.97);}
+.btns{display:flex;align-items:center;justify-content:center;gap:10px;background:transparent;color:var(--paper);border:1px solid rgba(255,255,255,.16);border-radius:var(--r);padding:14px;font-family:var(--fd);font-size:14px;font-weight:600;cursor:pointer;}
+.btns:active{background:rgba(255,255,255,.05);}
+/* LESSON */
+#lesson{background:var(--paper);}
+.dhdr{background:var(--ink);color:var(--paper);padding:52px 20px 20px;flex-shrink:0;}
+.back{display:flex;align-items:center;gap:6px;margin-bottom:13px;cursor:pointer;opacity:.5;font-size:13px;font-weight:500;}
+.dhdr h2{font-family:var(--fd);font-size:26px;font-weight:800;line-height:1.1;}
+.dhdr h2 span{color:var(--gold);}
+.sscroll{flex:1;overflow-y:auto;padding:18px 18px 100px;}
+.sg{margin-bottom:20px;}
+.sglbl{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{padding:9px 15px;border:1.5px solid var(--border);border-radius:100px;font-size:13px;font-weight:500;cursor:pointer;background:#fff;color:var(--ink);transition:all .14s;white-space:nowrap;user-select:none;}
+.chip.cd{background:var(--ink);color:#fff;border-color:var(--ink);}
+.chip.ca{background:var(--accent);color:#fff;border-color:var(--accent);}
+.chip.cg{background:var(--gold);color:var(--ink);border-color:var(--gold);}
+.chip.cs{background:var(--sage);color:#fff;border-color:var(--sage);}
+.chip.cl{background:var(--lav);color:#fff;border-color:var(--lav);}
+.fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 36px);max-width:392px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:17px;font-family:var(--fd);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 24px rgba(232,69,42,.38);transition:transform .12s;z-index:50;}
+.fab:active{transform:translateX(-50%) scale(.97);}
+/* CHAT */
+#chat-screen{background:var(--paper);display:flex;flex-direction:column;}
+.chdr{background:var(--ink);color:var(--paper);padding:52px 16px 14px;flex-shrink:0;display:flex;align-items:center;gap:12px;}
+.cav{width:38px;height:38px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.chinfo{flex:1;min-width:0;}
+.chname{font-family:var(--fd);font-size:16px;font-weight:700;}
+.chstat{font-size:11px;color:rgba(250,249,246,.48);display:flex;align-items:center;gap:4px;margin-top:1px;}
+.sdot{width:6px;height:6px;border-radius:50%;background:#5cc8a0;display:inline-block;flex-shrink:0;}
+.endbtn{padding:7px 13px;border:1px solid rgba(255,255,255,.18);border-radius:100px;font-size:11px;font-weight:600;color:rgba(250,249,246,.6);cursor:pointer;white-space:nowrap;background:transparent;}
+.msgs{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px;}
+.mrow{display:flex;gap:7px;align-items:flex-end;}
+.mrow.u{flex-direction:row-reverse;}
+.mav{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--fd);}
+.mav.ai{background:var(--ink);color:#fff;}.mav.u{background:var(--accent);color:#fff;}
+.bub{max-width:80%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.55;}
+.bub.ai{background:#fff;color:var(--ink);border-radius:4px 16px 16px 16px;box-shadow:var(--shadow);}
+.bub.u{background:var(--ink);color:#fff;border-radius:16px 16px 4px 16px;}
+.bub strong{color:var(--lav);}.bub em{color:var(--muted);}
+.typing{display:flex;align-items:center;gap:4px;padding:4px 2px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bl 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.qpills{padding:8px 12px;display:flex;gap:7px;overflow-x:auto;flex-shrink:0;scrollbar-width:none;border-top:1px solid var(--border);background:var(--paper);}
+.qpills::-webkit-scrollbar{display:none;}
+.qp{padding:7px 13px;background:#fff;border:1px solid var(--border);border-radius:100px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;flex-shrink:0;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.qp:active{background:var(--ink);color:#fff;}
+.inpa{padding:10px 12px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-end;flex-shrink:0;}
+.inpa textarea{flex:1;border:1.5px solid var(--border);border-radius:20px;padding:10px 14px;font-family:var(--fb);font-size:14px;resize:none;outline:none;max-height:100px;background:var(--paper);color:var(--ink);line-height:1.4;transition:border-color .15s;}
+.inpa textarea:focus{border-color:var(--lav);}
+.sendbtn{width:40px;height:40px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .12s;}
+.sendbtn:active{transform:scale(.9);}
+.sendbtn svg{width:17px;height:17px;fill:#fff;}
+/* VOCAB */
+#vocab{background:var(--paper);overflow-y:auto;}
+.vhdr{background:var(--ink);color:var(--paper);padding:52px 20px 20px;flex-shrink:0;}
+.vhdr h1{font-family:var(--fd);font-size:26px;font-weight:800;}
+.vhdr p{color:rgba(250,249,246,.42);font-size:13px;margin-top:4px;}
+.vlist{padding:14px 18px;display:flex;flex-direction:column;gap:9px;padding-bottom:80px;}
+.vc{background:#fff;border-radius:14px;padding:13px 15px;box-shadow:var(--shadow);border-left:4px solid var(--lav);display:flex;align-items:center;justify-content:space-between;}
+.vc.a1{border-left-color:var(--sage);}.vc.a2{border-left-color:var(--gold);}.vc.b1{border-left-color:var(--lav);}
+.vde{font-family:var(--fd);font-size:17px;font-weight:700;}
+.ven{font-size:12px;color:var(--muted);margin-top:2px;}
+.vlvl{font-size:10px;font-weight:700;letter-spacing:.05em;}
+.vlvl.a1{color:var(--sage)}.vlvl.a2{color:var(--gold)}.vlvl.b1{color:var(--lav)}
+.empty{text-align:center;padding:44px 20px;color:var(--muted);font-size:14px;line-height:1.7;}
+.ei{font-size:38px;margin-bottom:12px;}
+/* PROFILE */
+#profile{background:var(--paper);overflow-y:auto;}
+.profhdr{background:var(--ink);color:var(--paper);padding:52px 20px 26px;text-align:center;}
+.pav{width:66px;height:66px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:26px;font-weight:800;margin:0 auto 11px;}
+.pname{font-family:var(--fd);font-size:21px;font-weight:800;}
+.psub{color:rgba(250,249,246,.42);font-size:13px;margin-top:3px;}
+.pbody{padding:18px;padding-bottom:80px;}
+.pcard{background:#fff;border-radius:var(--r);padding:17px;box-shadow:var(--shadow);margin-bottom:13px;}
+.pcardt{font-family:var(--fd);font-size:14px;font-weight:700;margin-bottom:13px;display:flex;align-items:center;gap:7px;}
+.gi{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.gi:last-child{border-bottom:none;}
+.gdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.wrow{display:flex;gap:5px;}
+.day{flex:1;aspect-ratio:1;border-radius:8px;background:var(--paper);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);}
+.day.done{background:var(--sage);border-color:var(--sage);color:#fff;}
+.day.today{border-color:var(--accent);color:var(--accent);}
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.ach{text-align:center;padding:11px 7px;background:var(--paper);border-radius:11px;}
+.achi{font-size:21px;margin-bottom:3px;}
+.achn{font-size:10px;color:var(--muted);font-weight:500;}
+.ach.locked{opacity:.28;filter:grayscale(1);}
+/* LOG MODAL */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:flex-end;transition:opacity .25s;}
+.moverlay.off{opacity:0;pointer-events:none;}
+.msheet{background:var(--paper);border-radius:22px 22px 0 0;padding:20px 20px calc(28px + env(safe-area-inset-bottom));width:100%;max-height:85dvh;overflow-y:auto;transform:translateY(0);transition:transform .3s cubic-bezier(.4,0,.2,1);}
+.moverlay.off .msheet{transform:translateY(100%);}
+.mhandle{width:36px;height:4px;border-radius:2px;background:rgba(0,0,0,.15);margin:0 auto 18px;}
+.mtitle{font-family:var(--fd);font-size:20px;font-weight:800;margin-bottom:4px;}
+.msub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.lg{margin-bottom:18px;}
+.lglbl{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;}
+.wir{display:flex;gap:7px;margin-bottom:7px;}
+.wir input{flex:1;padding:10px 13px;border:1.5px solid var(--border);border-radius:11px;font-size:13px;font-family:var(--fb);color:var(--ink);outline:none;}
+.wir input:focus{border-color:var(--lav);}
+.addbtn{padding:10px 14px;background:var(--lav);color:#fff;border:none;border-radius:11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.wchips{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;}
+.wchip{display:flex;align-items:center;gap:5px;background:#EEEDFE;border-radius:100px;padding:4px 11px;font-size:12px;font-weight:500;color:#3C3489;}
+.wchip span{cursor:pointer;opacity:.5;font-size:15px;line-height:1;}
+.qrow{display:flex;gap:7px;}
+.qb{flex:1;padding:11px 6px;border:1.5px solid var(--border);border-radius:11px;font-size:13px;font-weight:500;cursor:pointer;background:#fff;text-align:center;color:var(--ink);transition:all .13s;}
+.qb.sg{background:#E1F5EE;border-color:var(--sage);color:var(--sage);font-weight:700;}
+.qb.sok{background:#FAEEDA;border-color:var(--gold);color:#854F0B;font-weight:700;}
+.qb.sh{background:#FCEBEB;border-color:#E24B4A;color:#A32D2D;font-weight:700;}
+.savebtn{width:100%;padding:16px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-family:var(--fd);font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.savebtn:active{opacity:.88;}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:100px;font-size:13px;font-weight:500;transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:9999;white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+::-webkit-scrollbar{width:0;}
+</style>
+</head>
+<body>
+<div id="app">
+<!-- HOME -->
+<div id="home" class="screen">
+  <div class="hscroll">
+    <div class="hero">
+      <div class="flag">🇩🇪 Deutsch Coach</div>
+      <div class="hero-h">Lern<span>.</span><br>Täglich<span>.</span></div>
+      <div class="hero-p">Your AI German coach — A1 to B2.<br>Built for your AI career in Germany.</div>
+    </div>
+    <div class="sbar">
+      <div style="display:flex;align-items:center;gap:10px;"><div style="font-size:26px">🔥</div><div><div class="slbl">Day streak</div><div class="sval" id="hs">0</div></div></div>
+      <div class="xpp" id="hx">0 XP</div>
+    </div>
+    <div class="pw">
+      <div class="pt"><div class="plbl">A1 → B2 Journey</div><div class="lvlb" id="hl">A1</div></div>
+      <div class="track">
+        <div class="seg sa1"><div class="f" id="ba1" style="width:0%"></div></div>
+        <div class="seg sa2"><div class="f" id="ba2" style="width:0%"></div></div>
+        <div class="seg sb1"><div class="f" id="bb1" style="width:0%"></div></div>
+        <div class="seg sb2"><div class="f" id="bb2" style="width:0%"></div></div>
+      </div>
+      <div class="llrow"><span class="ll">A1</span><span class="ll">A2</span><span class="ll">B1</span><span class="ll">B2</span></div>
+    </div>
+    <div class="sgrid">
+      <div class="stile gold"><div class="sn" id="hw">0</div><div class="sl">Words learned</div></div>
+      <div class="stile acc"><div class="sn" id="hle">0</div><div class="sl">Lessons done</div></div>
+      <div class="stile sage"><div class="sn" id="hm">0</div><div class="sl">Minutes studied</div></div>
+      <div class="stile lav"><div class="sn" id="ha">0%</div><div class="sl">Quiz accuracy</div></div>
+    </div>
+    <div class="ctas">
+      <button class="btnm" onclick="go('lesson')"><span style="font-size:20px">⚡</span> Start Today's Lesson</button>
+      <button class="btns" onclick="openLog()"><span style="font-size:17px">✅</span> Log Completed Lesson</button>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="ni on" onclick="go('home')"><div class="ni-icon">🏠</div><div class="ni-lbl">Home</div></div>
+    <div class="ni" onclick="go('lesson')"><div class="ni-icon">📖</div><div class="ni-lbl">Lesson</div></div>
+    <div class="ni" onclick="go('vocab')"><div class="ni-icon">📝</div><div class="ni-lbl">Vocab</div></div>
+    <div class="ni" onclick="go('profile')"><div class="ni-icon">👤</div><div class="ni-lbl">Profile</div></div>
+  </div>
+</div>
+<!-- LESSON SETUP -->
+<div id="lesson" class="screen off">
+  <div class="dhdr">
+    <div class="back" onclick="go('home')">← Back</div>
+    <h2>Today's <span>Lesson</span></h2>
+  </div>
+  <div class="sscroll">
+    <div class="sg"><div class="sglbl">How are you feeling?</div>
+      <div class="chips">
+        <div class="chip cd" data-g="mood" data-v="normal" onclick="pick(this,'mood','cd')">😊 Normal</div>
+        <div class="chip" data-g="mood" data-v="energized" onclick="pick(this,'mood','ca')">⚡ Energized</div>
+        <div class="chip" data-g="mood" data-v="tired" onclick="pick(this,'mood','cg')">😴 Tired</div>
+        <div class="chip" data-g="mood" data-v="stressed" onclick="pick(this,'mood','ca')">😤 Stressed</div>
+        <div class="chip" data-g="mood" data-v="motivated" onclick="pick(this,'mood','ca')">🔥 Motivated</div>
+      </div>
+    </div>
+    <div class="sg"><div class="sglbl">Time available</div>
+      <div class="chips">
+        <div class="chip" data-g="time" data-v="5" onclick="pick(this,'time','cs')">5 min</div>
+        <div class="chip cs" data-g="time" data-v="10" onclick="pick(this,'time','cs')">10 min</div>
+        <div class="chip" data-g="time" data-v="20" onclick="pick(this,'time','cs')">20 min</div>
+        <div class="chip" data-g="time" data-v="30" onclick="pick(this,'time','cs')">30 min+</div>
+      </div>
+    </div>
+    <div class="sg"><div class="sglbl">Focus area</div>
+      <div class="chips">
+        <div class="chip cl" data-g="focus" data-v="surprise me" onclick="pick(this,'focus','cl')">🎲 Surprise</div>
+        <div class="chip" data-g="focus" data-v="vocabulary" onclick="pick(this,'focus','cl')">📝 Vocabulary</div>
+        <div class="chip" data-g="focus" data-v="grammar" onclick="pick(this,'focus','cl')">⚙️ Grammar</div>
+        <div class="chip" data-g="focus" data-v="speaking" onclick="pick(this,'focus','cl')">🗣️ Speaking</div>
+        <div class="chip" data-g="focus" data-v="culture" onclick="pick(this,'focus','cl')">🏙️ Culture</div>
+      </div>
+    </div>
+    <div class="sg"><div class="sglbl">Context (optional)</div>
+      <div class="chips">
+        <div class="chip" data-g="ctx" data-v="AI job interviews in Germany" onclick="pick(this,'ctx','cd')">💼 AI Career</div>
+        <div class="chip" data-g="ctx" data-v="daily life in Augsburg" onclick="pick(this,'ctx','cd')">🏡 Daily Life</div>
+        <div class="chip" data-g="ctx" data-v="shopping in Germany" onclick="pick(this,'ctx','cd')">🛒 Shopping</div>
+        <div class="chip" data-g="ctx" data-v="transport in Germany" onclick="pick(this,'ctx','cd')">🚂 Transport</div>
+      </div>
+    </div>
+  </div>
+  <button class="fab" onclick="startChat()"><span style="font-size:20px">🚀</span> Start Lesson Now</button>
+</div>
+<!-- CHAT -->
+<div id="chat-screen" class="screen off">
+  <div class="chdr">
+    <div class="cav">🎓</div>
+    <div class="chinfo">
+      <div class="chname">Dein Deutschlehrer</div>
+      <div class="chstat"><span class="sdot"></span><span id="stag">Starting…</span></div>
+    </div>
+    <button class="endbtn" onclick="endLesson()">End ✕</button>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <div class="qpills">
+    <div class="qp" onclick="sendQ('Quiz me on what I just learned! 🧪')">🧪 Quiz me</div>
+    <div class="qp" onclick="sendQ('Give me 5 AI industry German words 💼')">💼 AI vocab</div>
+    <div class="qp" onclick="sendQ('Motivate me to keep going! 💪')">💪 Motivate</div>
+    <div class="qp" onclick="sendQ('Teach me a Bavarian phrase 🥨')">🥨 Bavarian</div>
+    <div class="qp" onclick="sendQ('Explain that grammar rule more simply ⚙️')">⚙️ Simplify</div>
+  </div>
+  <div class="inpa">
+    <textarea id="ci" rows="1" placeholder="Type in English or German…" oninput="autoH(this)" onkeydown="onKey(event)"></textarea>
+    <button class="sendbtn" onclick="sendMsg()"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+  </div>
+</div>
+<!-- VOCAB -->
+<div id="vocab" class="screen off">
+  <div class="vhdr"><h1>Mein Wörterbuch</h1><p>Your vocabulary · <span id="vcnt">0</span> words</p></div>
+  <div class="vlist" id="vlist"><div class="empty"><div class="ei">📚</div>Complete lessons and log words to build your vocabulary!</div></div>
+  <div class="bnav">
+    <div class="ni" onclick="go('home')"><div class="ni-icon">🏠</div><div class="ni-lbl">Home</div></div>
+    <div class="ni" onclick="go('lesson')"><div class="ni-icon">📖</div><div class="ni-lbl">Lesson</div></div>
+    <div class="ni on"><div class="ni-icon">📝</div><div class="ni-lbl">Vocab</div></div>
+    <div class="ni" onclick="go('profile')"><div class="ni-icon">👤</div><div class="ni-lbl">Profile</div></div>
+  </div>
+</div>
+<!-- PROFILE -->
+<div id="profile" class="screen off">
+  <div class="profhdr"><div class="pav">A</div><div class="pname">Abdullah</div><div class="psub">Pakistan → Germany · AI Engineer 🤖</div></div>
+  <div class="pbody">
+    <div class="pcard"><div class="pcardt"><span>🎯</span> My Goals</div>
+      <div class="gi"><div class="gdot" style="background:var(--sage)"></div>Reach A2 this month</div>
+      <div class="gi"><div class="gdot" style="background:var(--gold)"></div>Pass B1 for job applications</div>
+      <div class="gi"><div class="gdot" style="background:var(--lav)"></div>Land an AI job in Germany</div>
+      <div class="gi"><div class="gdot" style="background:var(--accent)"></div>Reach B2 fluency</div>
+    </div>
+    <div class="pcard"><div class="pcardt"><span>📅</span> This Week</div>
+      <div class="wrow"><div class="day" id="wd0">Mo</div><div class="day" id="wd1">Tu</div><div class="day" id="wd2">We</div><div class="day" id="wd3">Th</div><div class="day" id="wd4">Fr</div><div class="day" id="wd5">Sa</div><div class="day today" id="wd6">Su</div></div>
+    </div>
+    <div class="pcard"><div class="pcardt"><span>🏆</span> Achievements</div>
+      <div class="agrid">
+        <div class="ach locked" id="ac0"><div class="achi">🌱</div><div class="achn">First Lesson</div></div>
+        <div class="ach locked" id="ac1"><div class="achi">🔥</div><div class="achn">3-Day Streak</div></div>
+        <div class="ach locked" id="ac2"><div class="achi">📚</div><div class="achn">50 Words</div></div>
+        <div class="ach locked" id="ac3"><div class="achi">⭐</div><div class="achn">Reach A2</div></div>
+        <div class="ach locked" id="ac4"><div class="achi">💼</div><div class="achn">AI Vocab</div></div>
+        <div class="ach locked" id="ac5"><div class="achi">🏆</div><div class="achn">Reach B2</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="ni" onclick="go('home')"><div class="ni-icon">🏠</div><div class="ni-lbl">Home</div></div>
+    <div class="ni" onclick="go('lesson')"><div class="ni-icon">📖</div><div class="ni-lbl">Lesson</div></div>
+    <div class="ni" onclick="go('vocab')"><div class="ni-icon">📝</div><div class="ni-lbl">Vocab</div></div>
+    <div class="ni on"><div class="ni-icon">👤</div><div class="ni-lbl">Profile</div></div>
+  </div>
+</div>
+</div>
+<!-- LOG MODAL -->
+<div class="moverlay off" id="logm" onclick="closeLogOut(event)">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mtitle">Log Your Progress</div>
+    <div class="msub">Track what you learned this session</div>
+    <div class="lg"><div class="lglbl">Time studied</div>
+      <div class="chips">
+        <div class="chip cs" data-g="lt" data-v="5" onclick="pick(this,'lt','cs')">5 min</div>
+        <div class="chip" data-g="lt" data-v="10" onclick="pick(this,'lt','cs')">10 min</div>
+        <div class="chip" data-g="lt" data-v="20" onclick="pick(this,'lt','cs')">20 min</div>
+        <div class="chip" data-g="lt" data-v="30" onclick="pick(this,'lt','cs')">30 min</div>
+      </div>
+    </div>
+    <div class="lg"><div class="lglbl">Words learned</div>
+      <div class="wir">
+        <input type="text" id="dei" placeholder="German (e.g. Arbeit)"/>
+        <input type="text" id="eni" placeholder="English" style="max-width:120px"/>
+        <button class="addbtn" onclick="addW()">+ Add</button>
+      </div>
+      <div class="wchips" id="wchips"></div>
+    </div>
+    <div class="lg"><div class="lglbl">How did it go?</div>
+      <div class="qrow">
+        <div class="qb" data-g="quiz" data-v="good" onclick="pick(this,'quiz','sg')">😊 Easy</div>
+        <div class="qb" data-g="quiz" data-v="ok" onclick="pick(this,'quiz','sok')">😐 OK</div>
+        <div class="qb" data-g="quiz" data-v="hard" onclick="pick(this,'quiz','sh')">😅 Hard</div>
+      </div>
+    </div>
+    <button class="savebtn" onclick="saveLog()">💾 Save Progress</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEF={streak:0,xp:0,words:0,lessons:0,mins:0,qGood:0,qTotal:0,progress:2,vocab:[],lastDate:'',activeDays:[]};
+let S; try{S=JSON.parse(localStorage.getItem('dc3')||'null')||{...DEF};}catch(e){S={...DEF};}
+let history=[],logWords=[],busy=false;
+let sel={mood:'normal',time:'10',focus:'surprise me',ctx:'',lt:'5',quiz:''};
+function save(){try{localStorage.setItem('dc3',JSON.stringify(S));}catch(e){}}
+function getLvl(){const p=S.progress;return p<15?'A1':p<35?'A2':p<65?'B1':'B2';}
+function buildSys(){
+  return `You are "Dein Deutschlehrer" — a warm, motivating, practical German coach in a mobile app.
+USER: Abdullah, from Pakistan, living in Augsburg/Bavaria Germany, Masters done in Germany, wants AI industry job.
+Current level: ${getLvl()} | Goal: B2 | Mood: ${sel.mood} | Time: ${sel.time} min | Focus: ${sel.focus}${sel.ctx?' | Context: '+sel.ctx:''}
+RULES:
+- Warm, encouraging, never judgemental
+- Mix German naturally, always with (English translation)
+- Bold new German words **like this** — app tracks them
+- Tired/stressed = max 3 words, light and fun. Energized/motivated = go deep
+- 5min=3-5 words. 10min=mini-lesson+exercise. 20min=full lesson. 30min+=deep dive+quiz
+- End every message with one task/question for Abdullah
+- Reference Augsburg, Munich, Bavaria, Aleph Alpha, SAP, BMW, Siemens
+- Short paragraphs, mobile-friendly, no walls of text`;
+}
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('off'));
+  document.getElementById(id).classList.remove('off');
+  refreshUI();
+}
+function pick(el,g,cls){
+  const all=['cd','ca','cg','cs','cl','sg','sok','sh'];
+  document.querySelectorAll(`[data-g="${g}"]`).forEach(c=>c.classList.remove(...all));
+  el.classList.add(cls); sel[g]=el.dataset.v;
+}
+function startChat(){
+  history=[]; document.getElementById('msgs').innerHTML='';
+  document.getElementById('stag').textContent=`${sel.focus} · ${sel.time} min`;
+  go('chat-screen');
+  const mmap={normal:'feeling normal',energized:'very energized and ready to learn deeply',tired:'quite tired — keep it light and fun',stressed:'a bit stressed — keep it short and encouraging',motivated:'highly motivated — go deep!'};
+  const tmap={'5':'only 5 minutes — 3-5 words only','10':'10 minutes — mini-lesson + 1 exercise','20':'20 minutes — full lesson with practice','30':'30+ minutes — deep dive with grammar and quiz'};
+  const msg=`Start my German lesson!\nMood: I'm ${mmap[sel.mood]||mmap.normal}.\nTime: I have ${tmap[sel.time]||tmap['10']}.\nFocus: ${sel.focus}${sel.ctx?'\nContext: '+sel.ctx:''}.\nBitte fang an! (Please begin!)`;
+  callAI(msg, true);
+}
+function autoH(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+function sendMsg(){
+  const inp=document.getElementById('ci'),txt=inp.value.trim();
+  if(!txt||busy)return;
+  inp.value='';inp.style.height='auto';
+  addBub('u',txt); history.push({role:'user',content:txt}); callAI(null);
+}
+function sendQ(txt){if(busy)return; addBub('u',txt); history.push({role:'user',content:txt}); callAI(null);}
+function addBub(role,text){
+  const box=document.getElementById('msgs'),row=document.createElement('div');
+  row.className='mrow'+(role==='u'?' u':'');
+  row.innerHTML=`<div class="mav ${role==='u'?'u':'ai'}">${role==='u'?'A':'🎓'}</div><div class="bub ${role==='u'?'u':'ai'}">${fmt(text)}</div>`;
+  box.appendChild(row); box.scrollTop=box.scrollHeight;
+}
+function fmt(t){return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>');}
+function showTyp(){
+  const box=document.getElementById('msgs'),el=document.createElement('div');
+  el.className='mrow';el.id='typi';
+  el.innerHTML=`<div class="mav ai">🎓</div><div class="bub ai"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  box.appendChild(el);box.scrollTop=box.scrollHeight;
+}
+function hideTyp(){const e=document.getElementById('typi');if(e)e.remove();}
+async function callAI(overrideMsg, isFirst){
+  busy=true;
+  if(overrideMsg) history.push({role:'user',content:overrideMsg});
+  if(isFirst) addBub('u', ''); // don't show the system msg
+  showTyp();
+  try{
+    const r=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1024,system:buildSys(),messages:history})
+    });
+    const d=await r.json(); hideTyp(); busy=false;
+    if(d.error){addBub('ai','⚠️ '+d.error.message);return;}
+    const reply=d.content?.[0]?.text||'Something went wrong.';
+    history.push({role:'assistant',content:reply});
+    addBub('ai',reply); autoTrack(reply);
+  }catch(e){hideTyp();busy=false;addBub('ai','⚠️ Could not connect to server: '+e.message);}
+}
+function autoTrack(t){
+  (t.match(/\*\*([^*]{2,35})\*\*/g)||[]).forEach(b=>{
+    const de=b.replace(/\*\*/g,'').trim();
+    if((/[äöüÄÖÜß]/.test(de)||/^[A-ZÄÖÜ]/.test(de))&&!S.vocab.find(v=>v.de===de)){
+      S.vocab.push({de,en:'(see lesson)',level:S.progress<15?'a1':S.progress<35?'a2':'b1'});
+      S.words++;S.progress=Math.min(95,S.progress+0.4);S.xp+=12;
+    }
+  });
+  S.xp+=5;save();
+}
+function endLesson(){
+  S.lessons++;
+  const today=new Date().toDateString();
+  if(S.lastDate!==today){S.streak++;S.lastDate=today;}
+  save();openLog();go('home');
+}
+function openLog(){document.getElementById('logm').classList.remove('off');}
+function closeLogOut(e){if(e.target===document.getElementById('logm'))document.getElementById('logm').classList.add('off');}
+function addW(){
+  const de=document.getElementById('dei').value.trim(),en=document.getElementById('eni').value.trim();
+  if(!de)return;
+  logWords.push({de,en:en||'(see lesson)',level:S.progress<15?'a1':S.progress<35?'a2':'b1'});
+  document.getElementById('dei').value='';document.getElementById('eni').value='';
+  renderW();
+}
+function removeW(i){logWords.splice(i,1);renderW();}
+function renderW(){document.getElementById('wchips').innerHTML=logWords.map((w,i)=>`<div class="wchip">${w.de} <span onclick="removeW(${i})">×</span></div>`).join('');}
+function saveLog(){
+  S.mins+=parseInt(sel.lt)||5; S.xp+=logWords.length*15+25;
+  logWords.forEach(w=>{if(!S.vocab.find(v=>v.de===w.de)){S.vocab.push(w);S.words++;S.progress=Math.min(95,S.progress+0.5);}});
+  if(sel.quiz==='good'){S.qGood++;S.qTotal++;}else if(sel.quiz)S.qTotal++;
+  logWords=[];renderW();save();refreshUI();checkAch();
+  document.getElementById('logm').classList.add('off');
+  toast('Gespeichert! Gut gemacht Abdullah! 🎉');
+}
+function refreshUI(){
+  document.getElementById('hs').textContent=S.streak;
+  document.getElementById('hx').textContent=S.xp+' XP';
+  document.getElementById('hw').textContent=S.words;
+  document.getElementById('hle').textContent=S.lessons;
+  document.getElementById('hm').textContent=S.mins;
+  document.getElementById('ha').textContent=(S.qTotal>0?Math.round(S.qGood/S.qTotal*100):0)+'%';
+  const p=S.progress,lvl=getLvl();
+  document.getElementById('hl').textContent=lvl;
+  document.getElementById('ba1').style.width=Math.min(100,p/0.15)+'%';
+  document.getElementById('ba2').style.width=p>15?Math.min(100,(p-15)/0.20)+'%':'0%';
+  document.getElementById('bb1').style.width=p>35?Math.min(100,(p-35)/0.30)+'%':'0%';
+  document.getElementById('bb2').style.width=p>65?Math.min(100,(p-65)/0.30)+'%':'0%';
+  const vl=document.getElementById('vlist');
+  document.getElementById('vcnt').textContent=S.vocab.length;
+  vl.innerHTML=S.vocab.length?S.vocab.slice().reverse().map(v=>`<div class="vc ${v.level||'a1'}"><div><div class="vde">${v.de}</div><div class="ven">${v.en}</div></div><div class="vlvl ${v.level||'a1'}">${(v.level||'a1').toUpperCase()}</div></div>`).join(''):'<div class="empty"><div class="ei">📚</div>Complete lessons and log words to build your vocabulary!</div>';
+}
+function checkAch(){
+  if(S.lessons>=1)document.getElementById('ac0').classList.remove('locked');
+  if(S.streak>=3)document.getElementById('ac1').classList.remove('locked');
+  if(S.words>=50)document.getElementById('ac2').classList.remove('locked');
+  if(getLvl()!=='A1')document.getElementById('ac3').classList.remove('locked');
+  if(S.vocab.some(v=>/KI|Algorithmus|Daten|Modell|künstlich/i.test(v.de)))document.getElementById('ac4').classList.remove('locked');
+  if(getLvl()==='B2')document.getElementById('ac5').classList.remove('locked');
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+// Hide the first user bubble (system prompt)
+const origAddBub=addBub;
+refreshUI();checkAch();
+</script>
+</body>
+</html>
